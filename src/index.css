@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    @apply bg-bg-base text-text-primary font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-bg-elevated;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-bg-border rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-text-muted/40;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-2 px-4 py-2.5 rounded text-base font-medium transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-hover active:scale-95;
+  }
+  .btn-secondary {
+    @apply btn bg-bg-elevated text-text-primary border border-bg-border hover:bg-bg-hover active:scale-95;
+  }
+  .btn-danger {
+    @apply btn bg-status-dangerBg text-status-danger border border-status-danger/20 hover:bg-status-danger hover:text-white active:scale-95;
+  }
+  .btn-success {
+    @apply btn bg-status-successBg text-status-success border border-status-success/20 hover:bg-status-success hover:text-white active:scale-95;
+  }
+  .btn-ghost {
+    @apply btn text-text-secondary hover:bg-bg-elevated hover:text-text-primary active:scale-95;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-sm;
+  }
+  .btn-icon {
+    @apply btn p-2.5 rounded;
+  }
+
+  .card {
+    @apply bg-bg-surface border border-bg-border rounded-lg shadow-card;
+  }
+
+  .input {
+    @apply w-full bg-bg-elevated border border-bg-border rounded px-3.5 py-2.5 text-base text-text-primary placeholder-text-muted
+           focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors duration-150;
+  }
+
+  .table-base {
+    @apply w-full text-base;
+  }
+  .table-base thead tr {
+    @apply border-b border-bg-border;
+  }
+  .table-base thead th {
+    @apply px-5 py-3.5 text-left text-sm font-medium text-text-muted uppercase tracking-wider;
+  }
+  .table-base tbody tr {
+    @apply border-b border-bg-border/50 hover:bg-bg-hover/30 transition-colors duration-100;
+  }
+  .table-base tbody td {
+    @apply px-5 py-3.5 text-text-secondary;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-sm font-medium;
+  }
+  .badge-success { @apply badge bg-status-successBg text-status-success; }
+  .badge-warning { @apply badge bg-status-warningBg text-status-warning; }
+  .badge-danger  { @apply badge bg-status-dangerBg text-status-danger; }
+  .badge-info    { @apply badge bg-status-infoBg text-status-info; }
+  .badge-purple  { @apply badge bg-status-purpleBg text-status-purple; }
+  .badge-muted   { @apply badge bg-bg-elevated text-text-muted; }
+}
