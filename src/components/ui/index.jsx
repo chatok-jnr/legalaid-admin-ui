@@ -35,11 +35,20 @@ export function StatusBadge({ status }) {
 }
 
 /* ────────────────────────────────── Avatar ──────────────────────────────── */
-export function Avatar({ name, size = 'md' }) {
+export function Avatar({ name, src, size = 'md' }) {
   const sizes = { sm: 'w-6 h-6 text-[10px]', md: 'w-8 h-8 text-xs', lg: 'w-10 h-10 text-sm' }
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={name ? String(name) : ''}
+        className={cn('rounded-full object-cover border border-bg-border flex-shrink-0', sizes[size])}
+      />
+    )
+  }
   return (
     <div className={cn('rounded-full bg-primary/15 border border-primary/20 flex items-center justify-center text-primary font-medium flex-shrink-0', sizes[size])}>
-      {initials(name)}
+      {initials(name || '?')}
     </div>
   )
 }

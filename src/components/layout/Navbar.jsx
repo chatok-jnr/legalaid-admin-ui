@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Menu, Search, Bell, ChevronDown, User, LogOut, Settings, CheckCheck } from 'lucide-react'
 import { useAppStore } from '../../store/appStore'
 import { cn, initials } from '../../utils/helpers'
@@ -9,9 +9,9 @@ const ADMIN = { name: 'Admin User', email: 'admin@legalaid.com', role: 'Super Ad
 
 function BreadcrumbNav() {
   const location = useLocation()
-  const current = NAV_ITEMS.find(
-    (n) => n.path === '/' ? location.pathname === '/' : location.pathname.startsWith(n.path)
-  )
+  const current =
+    NAV_ITEMS.find((n) => location.pathname.startsWith(n.path))
+    ?? (location.pathname.startsWith('/profile') ? { label: 'Profile' } : null)
   return (
     <div className="flex items-center gap-1.5 text-sm">
       <span className="text-text-muted">LegalAid</span>
@@ -65,6 +65,13 @@ function NotificationsDropdown({ onClose }) {
 }
 
 function ProfileDropdown({ onClose }) {
+  const navigate = useNavigate()
+
+  const go = (path) => {
+    navigate(path)
+    onClose()
+  }
+
   return (
     <div className="absolute right-0 top-full mt-2 w-56 card shadow-dropdown animate-fade-in z-50">
       <div className="px-4 py-3 border-b border-bg-border">
@@ -74,10 +81,15 @@ function ProfileDropdown({ onClose }) {
       </div>
       <div className="py-1">
         {[
-          { icon: User, label: 'Profile' },
-          { icon: Settings, label: 'Settings' },
-        ].map(({ icon: Icon, label }) => (
-          <button key={label} className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-text-secondary hover:bg-bg-elevated hover:text-text-primary transition-colors">
+          { icon: User, label: 'Profile', path: '/profile' },
+          { icon: Settings, label: 'Settings', path: '/settings' },
+        ].map(({ icon: Icon, label, path }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => go(path)}
+            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-text-secondary hover:bg-bg-elevated hover:text-text-primary transition-colors"
+          >
             <Icon size={14} />
             {label}
           </button>

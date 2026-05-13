@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 
 export const NAV_ITEMS = [
-  { label: 'Dashboard',        path: '/',                icon: LayoutDashboard },
+  { label: 'Dashboard',        path: '/dashboard',       icon: LayoutDashboard },
   { label: 'Manage Lawyers',   path: '/lawyers',         icon: Users },
   { label: 'Public Services',  path: '/services',        icon: Briefcase },
   { label: 'Contracts',        path: '/contracts',       icon: FileText },

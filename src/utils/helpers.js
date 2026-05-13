@@ -19,10 +19,11 @@ export const initials = (name) =>
     .slice(0, 2)
 
 export const statusConfig = {
-  // Lawyer statuses
+  // Lawyer / admin statuses
   pending:    { label: 'Pending',    className: 'badge-warning' },
   approved:   { label: 'Approved',   className: 'badge-success' },
   rejected:   { label: 'Rejected',   className: 'badge-danger' },
+  suspended:  { label: 'Suspended',  className: 'badge-danger' },
 
   // Service statuses
   active:     { label: 'Active',     className: 'badge-success' },

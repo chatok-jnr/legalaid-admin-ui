@@ -52,7 +52,7 @@ export default function Sidebar() {
         <nav className="flex-1 py-3 overflow-y-auto overflow-x-hidden">
           <ul className="space-y-0.5 px-2">
             {NAV_ITEMS.map(({ label, path, icon: Icon }) => {
-              const isActive = path === '/' ? location.pathname === '/' : location.pathname.startsWith(path)
+              const isActive = location.pathname.startsWith(path)
               return (
                 <li key={path}>
                   <NavLink
