@@ -85,10 +85,6 @@ export default function Login({ onLogin }) {
             {loading ? 'Logging in…' : 'Login'}
           </button>
         </form>
-
-        <p className="mt-5 text-[11px] text-text-muted">
-          Uses API: <span className="font-mono">{import.meta.env.VITE_USER_AUTH}/auth/login</span>
-        </p>
       </div>
     </div>
   )

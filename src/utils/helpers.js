@@ -30,6 +30,12 @@ export const statusConfig = {
   flagged:    { label: 'Flagged',    className: 'badge-warning' },
   removed:    { label: 'Removed',    className: 'badge-danger' },
 
+  // Dispute statuses
+  open:                { label: 'Open',                className: 'badge-warning' },
+  under_review:        { label: 'Under Review',        className: 'badge-info' },
+  resolved:            { label: 'Resolved',            className: 'badge-success' },
+  closed:              { label: 'Closed',              className: 'badge-muted' },
+
   // Contract statuses
   completed:           { label: 'Completed',          className: 'badge-success' },
   disputed:            { label: 'Disputed',            className: 'badge-danger' },

@@ -7,6 +7,7 @@ import PublicServices from './pages/PublicServices'
 import Contracts from './pages/Contracts'
 import Payments from './pages/Payments'
 import Disputes from './pages/Disputes'
+import DisputeDetails from './pages/DisputeDetails'
 import Reports from './pages/Reports'
 import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="/contracts" element={<Contracts />} />
           <Route path="/payments" element={<Payments />} />
           <Route path="/disputes" element={<Disputes />} />
+          <Route path="/disputes/:contractId" element={<DisputeDetails />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/settings" element={<Settings />} />
