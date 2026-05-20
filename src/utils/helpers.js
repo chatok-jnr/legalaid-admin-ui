@@ -45,6 +45,7 @@ export const statusConfig = {
 
   // Payment statuses
   paid:                { label: 'Paid',                className: 'badge-success' },
+  verified:            { label: 'Verified',            className: 'badge-success' },
   pending_verification:{ label: 'Pending Verification',className: 'badge-warning' },
   wrong_credentials:   { label: 'Wrong Credentials',   className: 'badge-danger' },
   refunded:            { label: 'Refunded',            className: 'badge-purple' },

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, ChevronDown, ExternalLink, FileText, Loader2, Package, RefreshCw, UserCheck } from 'lucide-react'
-import { assignDisputeToSelf, fetchContractById, fetchContractDeliveriesByContractId, fetchContractDeliveryById } from '../utils/auth'
+import { AlertTriangle, ArrowLeft, ChevronDown, ExternalLink, FileText, Loader2, Package, RefreshCw, Send, UserCheck } from 'lucide-react'
+import { assignDisputeToSelf, fetchContractById, fetchContractDeliveriesByContractId, fetchContractDeliveryById, resolveDispute } from '../utils/auth'
 import { InfoRow, PageHeader, StatusBadge } from '../components/ui'
 import { formatCurrency, formatDate } from '../utils/helpers'
 
@@ -19,6 +19,13 @@ export default function DisputeDetails() {
   const [selectedDeliveryError, setSelectedDeliveryError] = useState(null)
   const [assignLoading, setAssignLoading] = useState(false)
   const [assignError, setAssignError] = useState(null)
+  const [resolutionText, setResolutionText] = useState('')
+  const [resolveLoading, setResolveLoading] = useState(false)
+  const [resolveError, setResolveError] = useState(null)
+  const [resolveSuccess, setResolveSuccess] = useState(null)
+
+  const disputeState = String(details?.disputeStatus || details?.status || '').toLowerCase()
+  const isUnderReview = disputeState === 'under_review'
 
   const loadDetails = async (aliveRef = { current: true }) => {
     if (!contractId) {
@@ -133,6 +140,11 @@ export default function DisputeDetails() {
     setAssignError(null)
   }, [contractId])
 
+  useEffect(() => {
+    setResolutionText('')
+    setResolveError(null)
+  }, [contractId, isUnderReview])
+
   const handleAssignToSelf = async () => {
     if (!details?.disputeId) {
       setAssignError('This dispute has no id; cannot assign.')
@@ -148,6 +160,37 @@ export default function DisputeDetails() {
       setAssignError(e?.message || 'Failed to assign dispute')
     } finally {
       setAssignLoading(false)
+    }
+  }
+
+  const handleResolveDispute = async (event) => {
+    event.preventDefault()
+
+    if (!details?.disputeId) {
+      setResolveError('This dispute has no id; cannot resolve.')
+      return
+    }
+
+    const resolution = resolutionText.trim()
+    if (!resolution) {
+      setResolveError('Write the resolved resolution first.')
+      return
+    }
+
+    setResolveLoading(true)
+    setResolveError(null)
+    setResolveSuccess(null)
+
+    try {
+      const result = await resolveDispute(details.disputeId, resolution)
+      const message = result?.message || result?._raw || 'Dispute resolved successfully'
+      setResolveSuccess(message)
+      setResolutionText('')
+      await loadDetails()
+    } catch (e) {
+      setResolveError(e?.message || 'Failed to resolve dispute')
+    } finally {
+      setResolveLoading(false)
     }
   }
 
@@ -265,6 +308,45 @@ export default function DisputeDetails() {
                   </button>
                 </div>
               </div>
+            )}
+
+            {isUnderReview && (
+              <form onSubmit={handleResolveDispute} className="border-t border-bg-border pt-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-text-primary">Resolve dispute</p>
+                    <p className="text-xs text-text-muted mt-0.5">Write the final resolution and press Enter to submit.</p>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={resolveLoading || !resolutionText.trim()}
+                    className="btn btn-primary inline-flex items-center gap-2"
+                  >
+                    {resolveLoading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                    Enter
+                  </button>
+                </div>
+
+                {resolveError && (
+                  <p className="text-xs text-status-danger bg-status-dangerBg/30 border border-status-danger/20 rounded px-3 py-2">
+                    {resolveError}
+                  </p>
+                )}
+
+                <textarea
+                  value={resolutionText}
+                  onChange={(event) => setResolutionText(event.target.value)}
+                  rows={4}
+                  placeholder="Write the Resolved Resolution"
+                  className="w-full rounded-lg border border-bg-border bg-bg-base px-3 py-2 text-sm text-text-primary outline-none transition-colors focus:border-primary"
+                />
+              </form>
+            )}
+
+            {resolveSuccess && (
+              <p className="text-xs text-status-success bg-status-successBg/30 border border-status-success/20 rounded px-3 py-2">
+                {resolveSuccess}
+              </p>
             )}
           </div>
         ) : null}

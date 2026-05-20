@@ -19,7 +19,7 @@ export default function Login({ onLogin }) {
     try {
       await loginWithEmailPassword({ email, password })
       onLogin()
-      navigate('/dashboard', { replace: true })
+      navigate('/lawyers', { replace: true })
     } catch (err) {
       setError(err?.message || 'Login failed')
     } finally {

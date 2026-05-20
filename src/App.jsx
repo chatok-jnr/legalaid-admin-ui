@@ -1,16 +1,11 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import AdminLayout from './layouts/AdminLayout'
-import Dashboard from './pages/Dashboard'
 import ManageLawyers from './pages/ManageLawyers'
 import PublicServices from './pages/PublicServices'
-import Contracts from './pages/Contracts'
 import Payments from './pages/Payments'
 import Disputes from './pages/Disputes'
 import DisputeDetails from './pages/DisputeDetails'
-import Reports from './pages/Reports'
-import Analytics from './pages/Analytics'
-import Settings from './pages/Settings'
 import Profile from './pages/Profile'
 import Login from './pages/Login'
 import { getValidAccessToken, readAuthSession, AUTH_LOGOUT_EVENT } from './utils/auth'
@@ -54,24 +49,19 @@ export default function App() {
       <Routes>
         <Route
           path="/"
-          element={isLoggedIn ? <Navigate to="/dashboard" replace /> : <Login onLogin={() => setIsLoggedIn(true)} />}
+          element={isLoggedIn ? <Navigate to="/lawyers" replace /> : <Login onLogin={() => setIsLoggedIn(true)} />}
         />
 
         <Route element={isLoggedIn ? <AdminLayout /> : <Navigate to="/" replace />}>
-          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/lawyers" element={<ManageLawyers />} />
           <Route path="/services" element={<PublicServices />} />
-          <Route path="/contracts" element={<Contracts />} />
           <Route path="/payments" element={<Payments />} />
           <Route path="/disputes" element={<Disputes />} />
           <Route path="/disputes/:contractId" element={<DisputeDetails />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/settings" element={<Settings />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
 
-        <Route path="*" element={<Navigate to={isLoggedIn ? '/dashboard' : '/'} replace />} />
+        <Route path="*" element={<Navigate to={isLoggedIn ? '/lawyers' : '/'} replace />} />
       </Routes>
     </BrowserRouter>
   )

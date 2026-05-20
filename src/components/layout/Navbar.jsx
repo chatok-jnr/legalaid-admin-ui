@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Menu, Search, Bell, ChevronDown, User, LogOut, Settings, CheckCheck } from 'lucide-react'
+import { Menu, Search, Bell, ChevronDown, User, LogOut, CheckCheck } from 'lucide-react'
 import { useAppStore } from '../../store/appStore'
 import { cn, initials } from '../../utils/helpers'
 import { NAV_ITEMS } from '../../constants/nav'
@@ -82,7 +82,6 @@ function ProfileDropdown({ onClose }) {
       <div className="py-1">
         {[
           { icon: User, label: 'Profile', path: '/profile' },
-          { icon: Settings, label: 'Settings', path: '/settings' },
         ].map(({ icon: Icon, label, path }) => (
           <button
             key={label}

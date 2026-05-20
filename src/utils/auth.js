@@ -315,6 +315,62 @@ export async function marketplaceFetch(path, options = {}) {
   return authenticatedFetch(getMarketplaceBaseUrl(), path, options)
 }
 
+/** Admin bkash payments by payment status. */
+export async function fetchAdminBkashPaymentsByStatus(apiStatus, page = 0) {
+  if (apiStatus == null || apiStatus === '') {
+    throw new Error('Missing payment status')
+  }
+
+  const query = new URLSearchParams({
+    status: String(apiStatus),
+    page: String(page),
+  })
+
+  const data = await marketplaceFetch(`/api/bkash-payments/admin?${query.toString()}`, {
+    method: 'GET',
+  })
+
+  return Array.isArray(data) ? data : []
+}
+
+/** Admin bkash payment details by payment id. */
+export async function fetchAdminBkashPaymentById(paymentId) {
+  if (paymentId == null || paymentId === '') {
+    throw new Error('Missing payment id')
+  }
+
+  return marketplaceFetch(`/api/bkash-payments/admin/${encodeURIComponent(String(paymentId))}`, {
+    method: 'GET',
+  })
+}
+
+/** Verify or reject an admin bkash payment. */
+export async function patchAdminBkashPaymentStatus(paymentId, status, rejectionReason) {
+  if (paymentId == null || paymentId === '') {
+    throw new Error('Missing payment id')
+  }
+
+  const upper = String(status || '').toUpperCase()
+  if (upper !== 'VERIFIED' && upper !== 'REJECTED') {
+    throw new Error('Status must be VERIFIED or REJECTED')
+  }
+
+  const body = { status: upper }
+
+  if (upper === 'REJECTED') {
+    const reason = String(rejectionReason || '').trim()
+    if (!reason) {
+      throw new Error('Rejection reason is required')
+    }
+    body.rejectionReason = reason
+  }
+
+  return marketplaceFetch(`/api/bkash-payments/admin/${encodeURIComponent(String(paymentId))}`, {
+    method: 'PATCH',
+    body,
+  })
+}
+
 export function logout() {
   clearAuthSession()
   notifyAuthLogout()
@@ -399,5 +455,23 @@ export async function assignDisputeToSelf(disputeId) {
   }
   return marketplaceFetch(`/api/disputes/${encodeURIComponent(String(disputeId))}`, {
     method: 'PATCH',
+  })
+}
+
+/** Resolve an under-review dispute with an admin resolution note. */
+export async function resolveDispute(disputeId, disputeResolution) {
+  if (disputeId == null || disputeId === '') {
+    throw new Error('Missing dispute id')
+  }
+  const resolution = String(disputeResolution || '').trim()
+  if (!resolution) {
+    throw new Error('Resolution is required')
+  }
+
+  return marketplaceFetch(`/api/disputes/${encodeURIComponent(String(disputeId))}/resolved`, {
+    method: 'PATCH',
+    body: {
+      dipsuteResolution: resolution,
+    },
   })
 }
