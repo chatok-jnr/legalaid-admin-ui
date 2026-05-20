@@ -28,6 +28,12 @@ export function getAuthBaseUrl() {
   return String(base).replace(/\/+$/, '')
 }
 
+export function getMarketplaceBaseUrl() {
+  const base = import.meta.env.VITE_LEGAL_MARKETPLACE
+  if (!base) throw new Error('Missing VITE_LEGAL_MARKETPLACE env var')
+  return String(base).replace(/\/+$/, '')
+}
+
 export function readAuthSession() {
   const raw = localStorage.getItem(AUTH_STORAGE_KEY)
   if (!raw) return null
@@ -213,13 +219,12 @@ export async function getValidAccessToken() {
 }
 
 /**
- * Authenticated fetch against `VITE_USER_AUTH`:
+ * Authenticated fetch against a service base URL:
  * - attaches Bearer access token (refreshes proactively when expired)
  * - on 401 / token-expired body: one mutexed refresh, then retries the request once
  * - does not clear session if retry fails for non-auth reasons; clears + notifies only when refresh fails
  */
-export async function authFetch(path, options = {}) {
-  const base = getAuthBaseUrl()
+async function authenticatedFetch(base, path, options = {}) {
   const url = path.startsWith('http') ? path : `${base}${path.startsWith('/') ? path : `/${path}`}`
 
   const mergeHeaders = (bearer) => {
@@ -300,6 +305,72 @@ export async function authFetch(path, options = {}) {
   throw err
 }
 
+/** Authenticated fetch against `VITE_USER_AUTH`. */
+export async function authFetch(path, options = {}) {
+  return authenticatedFetch(getAuthBaseUrl(), path, options)
+}
+
+/** Authenticated fetch against `VITE_LEGAL_MARKETPLACE`. */
+export async function marketplaceFetch(path, options = {}) {
+  return authenticatedFetch(getMarketplaceBaseUrl(), path, options)
+}
+
+/** Admin bkash payments by payment status. */
+export async function fetchAdminBkashPaymentsByStatus(apiStatus, page = 0) {
+  if (apiStatus == null || apiStatus === '') {
+    throw new Error('Missing payment status')
+  }
+
+  const query = new URLSearchParams({
+    status: String(apiStatus),
+    page: String(page),
+  })
+
+  const data = await marketplaceFetch(`/api/bkash-payments/admin?${query.toString()}`, {
+    method: 'GET',
+  })
+
+  return Array.isArray(data) ? data : []
+}
+
+/** Admin bkash payment details by payment id. */
+export async function fetchAdminBkashPaymentById(paymentId) {
+  if (paymentId == null || paymentId === '') {
+    throw new Error('Missing payment id')
+  }
+
+  return marketplaceFetch(`/api/bkash-payments/admin/${encodeURIComponent(String(paymentId))}`, {
+    method: 'GET',
+  })
+}
+
+/** Verify or reject an admin bkash payment. */
+export async function patchAdminBkashPaymentStatus(paymentId, status, rejectionReason) {
+  if (paymentId == null || paymentId === '') {
+    throw new Error('Missing payment id')
+  }
+
+  const upper = String(status || '').toUpperCase()
+  if (upper !== 'VERIFIED' && upper !== 'REJECTED') {
+    throw new Error('Status must be VERIFIED or REJECTED')
+  }
+
+  const body = { status: upper }
+
+  if (upper === 'REJECTED') {
+    const reason = String(rejectionReason || '').trim()
+    if (!reason) {
+      throw new Error('Rejection reason is required')
+    }
+    body.rejectionReason = reason
+  }
+
+  return marketplaceFetch(`/api/bkash-payments/admin/${encodeURIComponent(String(paymentId))}`, {
+    method: 'PATCH',
+    body,
+  })
+}
+
 export function logout() {
   clearAuthSession()
   notifyAuthLogout()
@@ -330,4 +401,77 @@ export async function patchLawyerAdminStatus(lawyerId, status) {
     `/auth/lawyer/admin/${encodeURIComponent(String(lawyerId))}/${encodeURIComponent(upper)}`,
     { method: 'PATCH' }
   )
+}
+
+/** Admin disputes by status (`OPEN`, `UNDER_REVIEW`, `RESOLVED`, `CLOSED`). */
+export async function fetchDisputesByStatus(apiStatus) {
+  const data = await marketplaceFetch(
+    `/api/disputes/${encodeURIComponent(apiStatus)}`,
+    { method: 'GET' }
+  )
+  return Array.isArray(data) ? data : []
+}
+
+/** Admin contract details by contract id. */
+export async function fetchContractById(contractId) {
+  if (contractId == null || contractId === '') {
+    throw new Error('Missing contract id')
+  }
+
+  return marketplaceFetch(`/api/contract/${encodeURIComponent(String(contractId))}`, {
+    method: 'GET',
+  })
+}
+
+/** All deliveries for a specific contract. */
+export async function fetchContractDeliveriesByContractId(contractId) {
+  if (contractId == null || contractId === '') {
+    throw new Error('Missing contract id')
+  }
+
+  const data = await marketplaceFetch(
+    `/api/contract-deliveries/contract/${encodeURIComponent(String(contractId))}`,
+    { method: 'GET' }
+  )
+
+  return Array.isArray(data) ? data : []
+}
+
+/** Full details for a specific delivery, including attached files. */
+export async function fetchContractDeliveryById(deliveryId) {
+  if (deliveryId == null || deliveryId === '') {
+    throw new Error('Missing delivery id')
+  }
+
+  return marketplaceFetch(`/api/contract-deliveries/${encodeURIComponent(String(deliveryId))}`, {
+    method: 'GET',
+  })
+}
+
+/** Assign the authenticated admin to review an open dispute (moves to UNDER_REVIEW). */
+export async function assignDisputeToSelf(disputeId) {
+  if (disputeId == null || disputeId === '') {
+    throw new Error('Missing dispute id')
+  }
+  return marketplaceFetch(`/api/disputes/${encodeURIComponent(String(disputeId))}`, {
+    method: 'PATCH',
+  })
+}
+
+/** Resolve an under-review dispute with an admin resolution note. */
+export async function resolveDispute(disputeId, disputeResolution) {
+  if (disputeId == null || disputeId === '') {
+    throw new Error('Missing dispute id')
+  }
+  const resolution = String(disputeResolution || '').trim()
+  if (!resolution) {
+    throw new Error('Resolution is required')
+  }
+
+  return marketplaceFetch(`/api/disputes/${encodeURIComponent(String(disputeId))}/resolved`, {
+    method: 'PATCH',
+    body: {
+      dipsuteResolution: resolution,
+    },
+  })
 }

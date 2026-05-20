@@ -19,7 +19,7 @@ export default function Login({ onLogin }) {
     try {
       await loginWithEmailPassword({ email, password })
       onLogin()
-      navigate('/dashboard', { replace: true })
+      navigate('/lawyers', { replace: true })
     } catch (err) {
       setError(err?.message || 'Login failed')
     } finally {
@@ -85,10 +85,6 @@ export default function Login({ onLogin }) {
             {loading ? 'Logging in…' : 'Login'}
           </button>
         </form>
-
-        <p className="mt-5 text-[11px] text-text-muted">
-          Uses API: <span className="font-mono">{import.meta.env.VITE_USER_AUTH}/auth/login</span>
-        </p>
       </div>
     </div>
   )

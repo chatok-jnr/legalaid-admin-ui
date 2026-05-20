@@ -24,15 +24,10 @@ Open http://localhost:5173
 
 | Route | Page |
 |-------|------|
-| `/` | Dashboard (stats, charts, activity) |
 | `/lawyers` | Manage Lawyers (approve/reject applications) |
 | `/services` | Public Services (moderate platform services) |
-| `/contracts` | Contracts (track & manage contracts) |
 | `/payments` | Payments (verify and manage payments) |
 | `/disputes` | Disputes (resolve active disputes) |
-| `/reports` | Reports (charts & analytics summaries) |
-| `/analytics` | Analytics (deep-dive metrics) |
-| `/settings` | Settings (platform configuration) |
 
 ## Project Structure
 
